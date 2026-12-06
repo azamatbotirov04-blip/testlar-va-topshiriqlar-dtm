@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Testlar va Topshiriqlar — DTM Blok Test va O‘qituvchilar Portali</title>
+  <title>Testlar va Topshiriqlar — Gemini AI Test Yasovchi</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -11,6 +11,7 @@
       --success: #16a34a;
       --danger: #dc2626;
       --warning: #d97706;
+      --purple: #7e22ce;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -145,13 +146,19 @@
 
     .badge-purple {
       background: #f3e8ff;
-      color: #7e22ce;
+      color: var(--purple);
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
     }
 
     .grid-dtm {
@@ -212,6 +219,11 @@
       transition: all 0.2s ease;
     }
 
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-primary {
       background: var(--primary);
       color: #fff;
@@ -226,17 +238,9 @@
       color: #fff;
     }
 
-    .btn-success:hover {
-      opacity: 0.92;
-    }
-
     .btn-danger {
       background: #fee2e2;
       color: var(--danger);
-    }
-
-    .btn-danger:hover {
-      background: #fecaca;
     }
 
     .btn-outline {
@@ -247,6 +251,15 @@
 
     .btn-outline:hover {
       background: var(--bg);
+    }
+
+    .btn-ai {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .btn-ai:hover {
+      opacity: 0.92;
     }
 
     .mode-switch {
@@ -309,6 +322,20 @@
       background: #fef2f2 !important;
     }
 
+    .draft-card {
+      border: 1px solid #d8b4fe;
+      background: #faf5ff;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .status-note {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
     .timer-box {
       font-weight: 700;
       font-size: 1rem;
@@ -347,6 +374,16 @@
       font-size: 0.88rem;
     }
 
+    .info-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
     .task-meta {
       display: flex;
       flex-wrap: wrap;
@@ -375,12 +412,6 @@
       margin-bottom: 10px;
       min-height: 20px;
     }
-
-    @media (max-width: 600px) {
-      .brand h1 {
-        font-size: 1.25rem;
-      }
-    }
   </style>
 </head>
 <body>
@@ -389,15 +420,15 @@
       <div class="header-top">
         <div class="brand">
           <h1>Testlar va Topshiriqlar</h1>
-          <p>Abituriyentlar uchun DTM blok testlar va o‘qituvchilar uchun topshiriqlar platformasi</p>
+          <p>Gemini AI test yasovchi, DTM blok testlar va topshiriqlar platformasi</p>
         </div>
         <div class="timer-box" id="timerDisplay">Vaqt: 00:00</div>
       </div>
 
       <div class="nav-tabs">
-        <button class="tab-btn active" data-tab="student-test">Abituriyent: Test yechish</button>
-        <button class="tab-btn" data-tab="student-tasks">Abituriyent: Topshiriqlar</button>
-        <button class="tab-btn" data-tab="teacher-panel">O‘qituvchi paneli (PIN)</button>
+        <button class="tab-btn active" data-tab="student-test" type="button">Abituriyent: Test yechish</button>
+        <button class="tab-btn" data-tab="student-tasks" type="button">Abituriyent: Topshiriqlar</button>
+        <button class="tab-btn" data-tab="teacher-panel" type="button">O‘qituvchi paneli (PIN)</button>
       </div>
     </div>
   </header>
@@ -420,7 +451,6 @@
           </div>
         </div>
 
-        <!-- Oddiy rejim filtri -->
         <div id="normalFilterRow" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
           <label for="filterSubjectTest" style="margin: 0;">Fan:</label>
           <select id="filterSubjectTest" style="margin: 0; width: auto;">
@@ -428,14 +458,13 @@
             <option value="Matematika">Matematika</option>
             <option value="Ingliz tili">Ingliz tili</option>
             <option value="Tarix">Tarix</option>
-            <option value="Informatika">Informatika</option>
             <option value="Ona tili">Ona tili</option>
+            <option value="Informatika">Informatika</option>
             <option value="Fizika">Fizika</option>
             <option value="Biologiya">Biologiya</option>
           </select>
         </div>
 
-        <!-- DTM blok sozlamalari -->
         <div id="dtmConfigRow" style="display: none;">
           <p style="font-size: 0.88rem; color: var(--muted);">
             <strong>DTM Blok hisobi:</strong> 1-asosiy fan (<strong>3.1 ball</strong>), 2-asosiy fan (<strong>2.1 ball</strong>), 3 ta majburiy fan — Ona tili, Matematika, Tarix (har biri <strong>1.1 ball</strong>).
@@ -475,6 +504,7 @@
           <div style="margin-top: 12px;">
             <button class="btn btn-primary" id="buildDtmBtn" type="button">DTM blok testni shakllantirish</button>
           </div>
+          <div id="dtmBuildStatus"></div>
         </div>
 
         <div id="testResultSummary" style="margin-top: 14px;"></div>
@@ -502,8 +532,8 @@
             <option value="Matematika">Matematika</option>
             <option value="Ingliz tili">Ingliz tili</option>
             <option value="Tarix">Tarix</option>
-            <option value="Informatika">Informatika</option>
             <option value="Ona tili">Ona tili</option>
+            <option value="Informatika">Informatika</option>
             <option value="Fizika">Fizika</option>
             <option value="Biologiya">Biologiya</option>
           </select>
@@ -512,22 +542,16 @@
       <div id="tasksContainer"></div>
     </section>
 
-    <!-- 3. O'QITUVCHI PANELI (PIN HIMOYALI) -->
+    <!-- 3. O'QITUVCHI PANELI (PIN HIMOYALI + GEMINI AI TEST YASOVCHI) -->
     <section id="teacher-panel" class="section">
       <div id="pinLockScreen" class="card pin-box">
         <h2 style="margin-bottom: 8px;">O‘qituvchi bo‘limiga kirish</h2>
         <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
-          Savol va topshiriqlarni boshqarish uchun PIN-kodni kiriting.
+          Test tuzish va topshiriqlarni boshqarish uchun PIN-kodni kiriting.
         </p>
         <form id="pinUnlockForm">
           <label for="pinInput">PIN-kod</label>
-          <input
-            type="password"
-            id="pinInput"
-            placeholder="PIN-kodni kiriting (standart: 1234)"
-            autocomplete="off"
-            required
-          />
+          <input type="password" id="pinInput" placeholder="PIN-kodni kiriting (standart: 1234)" autocomplete="off" required />
           <div class="pin-error" id="pinErrorMsg"></div>
           <button type="submit" class="btn btn-primary" style="width: 100%;">Kirish</button>
         </form>
@@ -541,7 +565,7 @@
           <div class="card-header">
             <div>
               <h2>O‘qituvchi boshqaruv paneli</h2>
-              <p style="color: var(--muted); font-size: 0.9rem;">Bo‘lim faol. Ishni tugatgach panelni qulflang.</p>
+              <p style="color: var(--muted); font-size: 0.9rem;">Gemini AI orqali mavzu va murakkablik bo‘yicha yangi testlar yarating.</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button class="btn btn-outline" id="changePinBtn" type="button">PIN-kodni o‘zgartirish</button>
@@ -550,23 +574,105 @@
           </div>
         </div>
 
+        <!-- GEMINI AI TEST YASOVCHI -->
+        <div class="card" style="border-color: #d8b4fe;">
+          <div class="card-header">
+            <div>
+              <span class="badge badge-purple" style="margin-bottom: 6px;">Gemini AI Test Yasovchi</span>
+              <h3>Mavzu va murakkablik darajasiga qarab yangi testlar yaratish</h3>
+              <p style="color: var(--muted); font-size: 0.88rem;">
+                Gemini API kalitini kiritsangiz, AI fan va mavzu bo‘yicha murakkab, tahliliy va DTM darajasidagi yangi testlarni generatsiya qilib beradi.
+              </p>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 14px;">
+            <label for="geminiApiKeyInput">Gemini API kaliti (faqat brauzeringizda saqlanadi)</label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <input
+                type="password"
+                id="geminiApiKeyInput"
+                placeholder="AIzaSy... (Gemini API kalitingizni kiriting)"
+                style="margin: 0; flex: 1; min-width: 220px;"
+              />
+              <button type="button" class="btn btn-outline" id="saveApiKeyBtn">Kalitni saqlash</button>
+            </div>
+          </div>
+
+          <form id="aiTestGeneratorForm">
+            <div class="grid-3">
+              <div>
+                <label for="aiGenSubject">Fan</label>
+                <select id="aiGenSubject" style="margin: 0;">
+                  <option value="Matematika">Matematika</option>
+                  <option value="Ingliz tili">Ingliz tili</option>
+                  <option value="Tarix">Tarix</option>
+                  <option value="Ona tili">Ona tili</option>
+                  <option value="Informatika">Informatika</option>
+                  <option value="Fizika">Fizika</option>
+                  <option value="Biologiya">Biologiya</option>
+                </select>
+              </div>
+              <div>
+                <label for="aiGenTopic">Mavzu / bo‘lim</label>
+                <input
+                  type="text"
+                  id="aiGenTopic"
+                  placeholder="Masalan: logarifmlar, jadidchilik, conditionals..."
+                  style="margin: 0;"
+                  required
+                />
+              </div>
+              <div>
+                <label for="aiGenLevel">Murakkablik darajasi</label>
+                <select id="aiGenLevel" style="margin: 0;">
+                  <option value="DTM tahliliy daraja (murakkabroq, chalg‘ituvchi variantlar bilan)">DTM tahliliy (murakkab)</option>
+                  <option value="Olimpiada / yuqori murakkablik (ko‘p bosqichli tahlil)">Yuqori murakkablik</option>
+                  <option value="O‘rta daraja">O‘rta daraja</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+              <div style="width: 140px;">
+                <label for="aiGenCount" style="margin-bottom: 4px;">Savollar soni</label>
+                <select id="aiGenCount" style="margin: 0;">
+                  <option value="2">2 ta savol</option>
+                  <option value="3" selected>3 ta savol</option>
+                  <option value="5">5 ta savol</option>
+                </select>
+              </div>
+              <div style="align-self: flex-end; display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="submit" class="btn btn-ai" id="generateAiBtn">Gemini AI orqali test yasash</button>
+                <button type="button" class="btn btn-success" id="addAllDraftsBtn" style="display: none;">
+                  Barchasini bazaga qo‘shish
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div id="aiGenStatus" class="status-note"></div>
+          <div id="aiGeneratedDraftsContainer"></div>
+        </div>
+
         <div class="grid-2">
+          <!-- Qo'lda yangi savol qo'shish -->
           <div class="card">
-            <h3 style="margin-bottom: 12px;">Yangi test savoli qo‘shish</h3>
+            <h3 style="margin-bottom: 12px;">Qo‘lda yangi test savoli qo‘shish</h3>
             <form id="addQuestionForm">
               <label for="qSubject">Fan</label>
               <select id="qSubject" required>
                 <option value="Matematika">Matematika</option>
                 <option value="Ingliz tili">Ingliz tili</option>
                 <option value="Tarix">Tarix</option>
-                <option value="Informatika">Informatika</option>
                 <option value="Ona tili">Ona tili</option>
+                <option value="Informatika">Informatika</option>
                 <option value="Fizika">Fizika</option>
                 <option value="Biologiya">Biologiya</option>
               </select>
 
               <label for="qText">Savol matni</label>
-              <textarea id="qText" placeholder="Masalan: Agar x + 5 = 12 bo‘lsa, 3x ni toping." required></textarea>
+              <textarea id="qText" placeholder="Savol matnini kiriting..." required></textarea>
 
               <label>Variantlar (A, B, C, D)</label>
               <input type="text" id="opt0" placeholder="A varianti" required />
@@ -582,10 +688,14 @@
                 <option value="3">D</option>
               </select>
 
+              <label for="qExplain">Tushuntirish (ixtiyoriy)</label>
+              <input type="text" id="qExplain" placeholder="To‘g‘ri javob izohi..." />
+
               <button type="submit" class="btn btn-primary" style="width: 100%;">Savolni saqlash</button>
             </form>
           </div>
 
+          <!-- Yangi topshiriq qo'shish -->
           <div class="card">
             <h3 style="margin-bottom: 12px;">Yangi topshiriq joylash</h3>
             <form id="addTaskForm">
@@ -594,17 +704,17 @@
                 <option value="Matematika">Matematika</option>
                 <option value="Ingliz tili">Ingliz tili</option>
                 <option value="Tarix">Tarix</option>
-                <option value="Informatika">Informatika</option>
                 <option value="Ona tili">Ona tili</option>
+                <option value="Informatika">Informatika</option>
                 <option value="Fizika">Fizika</option>
                 <option value="Biologiya">Biologiya</option>
               </select>
 
               <label for="tTitle">Topshiriq sarlavhasi</label>
-              <input type="text" id="tTitle" placeholder="Masalan: Kvadrat tenglamalar — 20 ta misol" required />
+              <input type="text" id="tTitle" placeholder="Topshiriq sarlavhasi..." required />
 
-              <label for="tDesc">Topshiriq sharti va ko‘rsatmalar</label>
-              <textarea id="tDesc" placeholder="Qaysi sahifa, qanday tartibda bajarish va qanday topshirish kerakligini yozing..." required></textarea>
+              <label for="tDesc">Topshiriq sharti</label>
+              <textarea id="tDesc" placeholder="Bajarish tartibi va muddati..." required></textarea>
 
               <label for="tDeadline">Topshirish muddati</label>
               <input type="date" id="tDeadline" required />
@@ -632,40 +742,28 @@
 
   <script>
     const STORAGE_KEYS = {
-      QUESTIONS: "tvt_questions_v2",
+      QUESTIONS: "tvt_questions_v5",
       TASKS: "tvt_tasks_v1",
-      TEACHER_PIN: "tvt_teacher_pin_v1"
+      TEACHER_PIN: "tvt_teacher_pin_v1",
+      GEMINI_KEY: "tvt_gemini_api_key_v1"
     };
 
     const DEFAULT_PIN = "1234";
 
     const DEFAULT_QUESTIONS = [
-      { id: 1, subject: "Matematika", text: "Agar x + 5 = 12 bo‘lsa, 3x qiymatini toping.", options: ["15", "21", "36", "51"], correct: 1 },
-      { id: 2, subject: "Matematika", text: "Kvadratning tomoni 6 sm bo‘lsa, yuzini toping.", options: ["12 sm²", "24 sm²", "36 sm²", "48 sm²"], correct: 2 },
-      { id: 3, subject: "Ingliz tili", text: "Choose the correct word: She ___ to university every day.", options: ["go", "goes", "going", "gone"], correct: 1 },
-      { id: 4, subject: "Ingliz tili", text: "Which word is a synonym for 'important'?", options: ["tiny", "essential", "rare", "weak"], correct: 1 },
-      { id: 5, subject: "Tarix", text: "Samarqand shahri qachon Amir Temur saltanatining poytaxtiga aylangan?", options: ["1365-yil", "1370-yil", "1380-yil", "1405-yil"], correct: 1 },
-      { id: 6, subject: "Tarix", text: "O‘zbekiston Respublikasi Davlat gerbi qachon qabul qilingan?", options: ["1991-yil 31-avgust", "1992-yil 2-iyul", "1992-yil 8-dekabr", "1993-yil 10-yanvar"], correct: 1 },
-      { id: 7, subject: "Ona tili", text: "Qaysi so‘z imloviy jihatdan to‘g‘ri yozilgan?", options: ["muttaxassis", "mutaxassis", "mutaxasis", "muttaxis"], correct: 1 },
-      { id: 8, subject: "Ona tili", text: "'Kitob' so‘ziga egalik qo‘shimchasi (III shaxs) qo‘shilganda qanday yoziladi?", options: ["kitobi", "kitobsi", "kitobini", "kitobda"], correct: 0 },
-      { id: 9, subject: "Informatika", text: "HTML tilida asosiy sarlavha qaysi teg yordamida yoziladi?", options: ["<p>", "<head>", "<h1>", "<title>"], correct: 2 }
+      { id: 1, subject: "Matematika", text: "Agar x + 5 = 12 bo‘lsa, 3x qiymatini toping.", options: ["15", "21", "36", "51"], correct: 1, explain: "x = 7, shuning uchun 3x = 21." },
+      { id: 2, subject: "Ingliz tili", text: "Choose the correct word: She ___ to university every day.", options: ["go", "goes", "going", "gone"], correct: 1, explain: "Present Simple da She bilan fe'lga -es qo‘shiladi: goes." },
+      { id: 3, subject: "Tarix", text: "Samarqand shahri qachon Amir Temur saltanatining poytaxtiga aylangan?", options: ["1365-yil", "1370-yil", "1380-yil", "1405-yil"], correct: 1, explain: "1370-yilda Samarqand poytaxt bo‘lgan." },
+      { id: 4, subject: "Ona tili", text: "Qaysi so‘z imloviy jihatdan to‘g‘ri yozilgan?", options: ["muttaxassis", "mutaxassis", "mutaxasis", "muttaxis"], correct: 1, explain: "To‘g‘ri imlo: mutaxassis." }
     ];
 
     const DEFAULT_TASKS = [
       {
         id: 101,
         subject: "Matematika",
-        title: "Foiz va proporsiyaga oid masalalar",
-        description: "Darslikdagi 3-mavzu oxiridagi 1-dan 15-gacha bo‘lgan masalalarni daftarga yechib, yechim bosqichlarini yozing.",
-        deadline: "2026-12-15",
-        completed: false
-      },
-      {
-        id: 102,
-        subject: "Ingliz tili",
-        title: "Present Simple va Present Continuous farqi",
-        description: "Har ikki zamonga oid 10 tadan gap tuzing va ularni o‘zbek tiliga tarjima qiling.",
-        deadline: "2026-12-18",
+        title: "Tenglamalar va foizga oid misollar",
+        description: "Testlar bo‘limidagi savollarni ishlab chiqing.",
+        deadline: "2026-12-20",
         completed: false
       }
     ];
@@ -698,15 +796,14 @@
 
     let questions = loadData(STORAGE_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
     let tasks = loadData(STORAGE_KEYS.TASKS, DEFAULT_TASKS);
+    let aiDrafts = [];
     let userAnswers = {};
     let testSubmitted = false;
     let secondsElapsed = 0;
     let isTeacherUnlocked = false;
+    let testMode = "normal";
+    let dtmSessionQuestions = [];
 
-    let testMode = "normal"; // "normal" | "dtm"
-    let dtmSessionQuestions = []; // { ...question, blockLabel, weight }
-
-    // Taymer
     setInterval(() => {
       if (!testSubmitted) {
         secondsElapsed++;
@@ -716,7 +813,6 @@
       }
     }, 1000);
 
-    // Tab almashish
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.tab !== "teacher-panel" && isTeacherUnlocked) {
@@ -726,18 +822,16 @@
         document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
-        if (btn.dataset.tab === "teacher-panel" && !isTeacherUnlocked) {
-          document.getElementById("pinInput").focus();
-        }
       });
     });
 
-    // Rejim almashish (Oddiy / DTM Blok)
+    // Oddiy va DTM Blok test rejimlari
     document.getElementById("modeNormalBtn").addEventListener("click", () => {
       testMode = "normal";
       testSubmitted = false;
       userAnswers = {};
       document.getElementById("testResultSummary").innerHTML = "";
+      document.getElementById("dtmBuildStatus").innerHTML = "";
       document.getElementById("modeNormalBtn").classList.add("active");
       document.getElementById("modeDtmBtn").classList.remove("active");
       document.getElementById("normalFilterRow").style.display = "flex";
@@ -751,29 +845,33 @@
       document.getElementById("modeNormalBtn").classList.remove("active");
       document.getElementById("normalFilterRow").style.display = "none";
       document.getElementById("dtmConfigRow").style.display = "block";
-      buildDtmQuestions();
+      buildDtmQuestions(true);
     });
 
-    document.getElementById("buildDtmBtn").addEventListener("click", buildDtmQuestions);
+    document.getElementById("buildDtmBtn").addEventListener("click", () => buildDtmQuestions(true));
 
-    function buildDtmQuestions() {
+    function buildDtmQuestions(showBanner = true) {
       const m1 = document.getElementById("dtmMain1").value;
       const m2 = document.getElementById("dtmMain2").value;
 
       const blocks = [
-        { subject: m1, weight: 3.1, label: "1-asosiy fan (3.1 ball)", limit: 30 },
-        { subject: m2, weight: 2.1, label: "2-asosiy fan (2.1 ball)", limit: 30 },
-        { subject: "Ona tili", weight: 1.1, label: "Majburiy fan — Ona tili (1.1 ball)", limit: 10 },
-        { subject: "Matematika", weight: 1.1, label: "Majburiy fan — Matematika (1.1 ball)", limit: 10 },
-        { subject: "Tarix", weight: 1.1, label: "Majburiy fan — Tarix (1.1 ball)", limit: 10 }
+        { code: "m1", subject: m1, weight: 3.1, label: `1-asosiy: ${m1} (3.1 ball)`, limit: 30 },
+        { code: "m2", subject: m2, weight: 2.1, label: `2-asosiy: ${m2} (2.1 ball)`, limit: 30 },
+        { code: "r_uz", subject: "Ona tili", weight: 1.1, label: "Majburiy: Ona tili (1.1 ball)", limit: 10 },
+        { code: "r_math", subject: "Matematika", weight: 1.1, label: "Majburiy: Matematika (1.1 ball)", limit: 10 },
+        { code: "r_hist", subject: "Tarix", weight: 1.1, label: "Majburiy: Tarix (1.1 ball)", limit: 10 }
       ];
 
       const collected = [];
+      const summaryParts = [];
+
       blocks.forEach((blk) => {
         const matching = questions.filter((q) => q.subject === blk.subject).slice(0, blk.limit);
-        matching.forEach((q) => {
+        summaryParts.push(`${blk.label}: <strong>${matching.length}</strong> savol`);
+        matching.forEach((q, i) => {
           collected.push({
             ...q,
+            uniqueKey: `${blk.code}_${q.id}_${i}`,
             blockLabel: blk.label,
             weight: blk.weight
           });
@@ -784,16 +882,28 @@
       userAnswers = {};
       testSubmitted = false;
       document.getElementById("testResultSummary").innerHTML = "";
+
+      if (showBanner) {
+        document.getElementById("dtmBuildStatus").innerHTML = `
+          <div class="info-banner">
+            <strong>DTM blok test shakllantirildi</strong> (jami <strong>${collected.length}</strong> ta savol): ${summaryParts.join(" • ")}
+          </div>
+        `;
+      }
+
       renderQuestions();
     }
 
     function getActiveQuestions() {
-      if (testMode === "dtm") {
-        return dtmSessionQuestions;
-      }
+      if (testMode === "dtm") return dtmSessionQuestions;
       const subj = document.getElementById("filterSubjectTest").value;
       const base = subj === "all" ? questions : questions.filter((q) => q.subject === subj);
-      return base.map((q) => ({ ...q, blockLabel: q.subject, weight: 1 }));
+      return base.map((q) => ({
+        ...q,
+        uniqueKey: `norm_${q.id}`,
+        blockLabel: q.subject,
+        weight: 1
+      }));
     }
 
     function renderQuestions() {
@@ -802,7 +912,7 @@
       const letters = ["A", "B", "C", "D"];
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="card empty-state">Tanlangan rejim yoki fan bo‘yicha hali savollar topilmadi. "O‘qituvchi paneli"dan yangi test savollari qo‘shishingiz mumkin.</div>`;
+        container.innerHTML = `<div class="card empty-state">Tanlangan rejim yoki fan bo‘yicha hali savollar topilmadi.</div>`;
         document.getElementById("submitTestBar").style.display = "none";
         return;
       }
@@ -811,7 +921,7 @@
 
       container.innerHTML = list
         .map((q, idx) => {
-          const picked = userAnswers[q.id];
+          const picked = userAnswers[q.uniqueKey];
           return `
             <div class="card">
               <div class="card-header">
@@ -834,9 +944,9 @@
                     const disabled = testSubmitted ? "disabled" : "";
                     return `
                       <label class="${cls}">
-                        <input type="radio" name="q_${q.id}" value="${optIdx}" ${checked} ${disabled}
-                          onchange="selectAnswer(${q.id}, ${optIdx})" />
-                        <span><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</span>
+                        <input type="radio" name="q_${q.uniqueKey}" value="${optIdx}" ${checked}${disabled}
+                          onchange="selectAnswer('${q.uniqueKey}',${optIdx})" />
+                        <span><strong>${letters[optIdx]}.</strong>${escapeHtml(opt)}</span>
                       </label>
                     `;
                   })
@@ -848,77 +958,41 @@
         .join("");
     }
 
-    window.selectAnswer = function (qId, optIdx) {
-      userAnswers[qId] = optIdx;
+    window.selectAnswer = function (uniqueKey, optIdx) {
+      userAnswers[uniqueKey] = optIdx;
     };
 
     document.getElementById("finishTestBtn").addEventListener("click", () => {
       const list = getActiveQuestions();
       if (list.length === 0) return;
-
       testSubmitted = true;
 
       if (testMode === "dtm") {
-        let totalScore = 0;
-        let maxScore = 0;
-        let totalCorrect = 0;
+        let totalScore = 0, maxScore = 0, totalCorrect = 0;
         const statsByBlock = {};
-
         list.forEach((q) => {
           const key = q.blockLabel;
-          if (!statsByBlock[key]) {
-            statsByBlock[key] = { label: key, correct: 0, total: 0, score: 0, max: 0 };
-          }
+          if (!statsByBlock[key]) statsByBlock[key] = { label: key, correct: 0, total: 0, score: 0, max: 0 };
           statsByBlock[key].total++;
           statsByBlock[key].max += q.weight;
           maxScore += q.weight;
-
-          if (userAnswers[q.id] === q.correct) {
+          if (userAnswers[q.uniqueKey] === q.correct) {
             totalCorrect++;
             totalScore += q.weight;
             statsByBlock[key].correct++;
             statsByBlock[key].score += q.weight;
           }
         });
-
         const breakdownHtml = Object.values(statsByBlock)
-          .map(
-            (st) => `
-            <div class="breakdown-item">
-              <div style="font-weight:700;">${escapeHtml(st.label)}</div>
-              <div>To‘g‘ri: <strong>${st.correct} / ${st.total}</strong></div>
-              <div>Ball: <strong>${st.score.toFixed(1)}</strong> / ${st.max.toFixed(1)}</div>
-            </div>
-          `
-          )
+          .map((st) => `<div class="breakdown-item"><div style="font-weight:700;">${escapeHtml(st.label)}</div><div>To‘g‘ri: <strong>${st.correct} / ${st.total}</strong></div><div>Ball: <strong>${st.score.toFixed(1)}</strong> / ${st.max.toFixed(1)}</div></div>`)
           .join("");
-
-        document.getElementById("testResultSummary").innerHTML = `
-          <div class="result-box">
-            <div style="font-size: 0.92rem; color: var(--muted);">DTM Blok Test Natijasi</div>
-            <div class="result-score">${totalScore.toFixed(1)} ball <span style="font-size:1rem; font-weight:600; color:var(--muted);">/ ${maxScore.toFixed(1)} max (To‘g‘ri: ${totalCorrect} / ${list.length})</span></div>
-            <div class="breakdown-list">${breakdownHtml}</div>
-          </div>
-        `;
+        document.getElementById("testResultSummary").innerHTML = `<div class="result-box"><div style="font-size:0.92rem;color:var(--muted);">DTM Blok Test Natijasi</div><div class="result-score">${totalScore.toFixed(1)} ball <span style="font-size:1rem;font-weight:600;color:var(--muted);">/ ${maxScore.toFixed(1)} max (To‘g‘ri: ${totalCorrect} / ${list.length})</span></div><div class="breakdown-list">${breakdownHtml}</div></div>`;
       } else {
         let correctCount = 0;
-        list.forEach((q) => {
-          if (userAnswers[q.id] === q.correct) correctCount++;
-        });
+        list.forEach((q) => { if (userAnswers[q.uniqueKey] === q.correct) correctCount++; });
         const percent = Math.round((correctCount / list.length) * 100);
-        document.getElementById("testResultSummary").innerHTML = `
-          <div class="result-box">
-            <div style="font-size: 0.95rem; color: var(--muted);">Test natijasi</div>
-            <div class="result-score">${correctCount} / ${list.length} ta to‘g‘ri (${percent}%)</div>
-            <p style="margin-top: 6px; font-size: 0.92rem;">
-              ${percent >= 80 ? "Ajoyib natija! Davlat test imtihoniga yaxshi tayyorgarlik ko‘rilmoqda." :
-                percent >= 50 ? "Yaxshi natija, lekin xato qilingan savollarni qayta ko‘rib chiqing." :
-                "Mavzularni mustahkamlab, testni yana bir bor ishlab ko‘ring."}
-            </p>
-          </div>
-        `;
+        document.getElementById("testResultSummary").innerHTML = `<div class="result-box"><div style="font-size:0.95rem;color:var(--muted);">Test natijasi</div><div class="result-score">${correctCount} / ${list.length} ta to‘g‘ri (${percent}%)</div></div>`;
       }
-
       renderQuestions();
     });
 
@@ -927,11 +1001,8 @@
       testSubmitted = false;
       secondsElapsed = 0;
       document.getElementById("testResultSummary").innerHTML = "";
-      if (testMode === "dtm") {
-        buildDtmQuestions();
-      } else {
-        renderQuestions();
-      }
+      if (testMode === "dtm") buildDtmQuestions(true);
+      else renderQuestions();
     });
 
     document.getElementById("filterSubjectTest").addEventListener("change", () => {
@@ -941,9 +1012,219 @@
       renderQuestions();
     });
 
+    // GEMINI API KALIT VA TEST GENERATSIYASI
+    document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      const keyVal = document.getElementById("geminiApiKeyInput").value.trim();
+      if (!keyVal) {
+        alert("Iltimos, Gemini API kalitini kiriting.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, keyVal);
+      document.getElementById("aiGenStatus").style.color = "var(--success)";
+      document.getElementById("aiGenStatus").textContent = "Gemini API kaliti saqlandi.";
+    });
+
+    async function generateQuestionsWithGemini(apiKey, subject, topic, level, count) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const promptText = `
+Siz abituriyentlar va o‘qituvchilar uchun test tuzuvchi kuchli metodist va ekspert AI siz.
+Fan: ${subject}
+Mavzu / bo‘lim: ${topic}
+Murakkablik darajasi: ${level}
+Savollar soni: ${count}
+
+Talablar:
+- Oddiy, yuzaki yoki juda oson savollar yozmang. Tahlil, mantiq, formulalar, kontekst yoki tarixiy/ilmiy sabab-oqibat bog‘lanishlarini tekshiradigan mazmunli savollar tuzing.
+- Chalg‘ituvchi variantlar ishonarli bo‘lsin.
+- Matnlar o‘zbek tilida (lotin alifbosida) bo‘lsin.
+- Faqat quyidagi JSON massiv formatida javob qaytaring (hech qanday ortiqcha matn yoki markdown code block shart emas, faqat sof JSON massiv):
+[
+  {
+    "text": "Savol matni",
+    "options": ["Variant A", "Variant B", "Variant C", "Variant D"],
+    "correct": 0,
+    "explain": "Nima uchun shu javob to‘g‘ri ekanining qisqa va aniq tahlili"
+  }
+]
+Burda qoidalar: "correct" faqat 0, 1, 2 yoki 3 bo‘lsin; "options" har doim aniq 4 ta elementdan iborat bo‘lsin.
+`.trim();
+
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+
+      if (!response.ok) {
+        const errBody = await response.text();
+        throw new Error(`API xatosi (${response.status}): ${errBody.slice(0, 180)}`);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed) || parsed.length === 0) {
+        throw new Error("AI javobi kutilgan ro‘yxat ko‘rinishida kelmadi.");
+      }
+
+      return parsed.map((item, idx) => ({
+        draftId: `${Date.now()}_${idx}`,
+        subject,
+        text: String(item.text || "").trim(),
+        options: Array.isArray(item.options) && item.options.length === 4
+          ? item.options.map((o) => String(o).trim())
+          : ["A", "B", "C", "D"],
+        correct: [0, 1, 2, 3].includes(Number(item.correct)) ? Number(item.correct) : 0,
+        explain: String(item.explain || "").trim()
+      }));
+    }
+
+    document.getElementById("aiTestGeneratorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isTeacherUnlocked) return;
+
+      const apiKeyInput = document.getElementById("geminiApiKeyInput");
+      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "";
+      const apiKey = apiKeyInput.value.trim() || savedKey.trim();
+
+      if (!apiKey) {
+        document.getElementById("aiGenStatus").style.color = "var(--danger)";
+        document.getElementById("aiGenStatus").textContent = "Avval Gemini API kalitini kiriting (Google AI Studio orqali olish mumkin).";
+        apiKeyInput.focus();
+        return;
+      }
+
+      if (apiKeyInput.value.trim()) {
+        localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, apiKey);
+      }
+
+      const subject = document.getElementById("aiGenSubject").value;
+      const topic = document.getElementById("aiGenTopic").value.trim();
+      const level = document.getElementById("aiGenLevel").value;
+      const count = Number(document.getElementById("aiGenCount").value) || 3;
+
+      const btn = document.getElementById("generateAiBtn");
+      const statusEl = document.getElementById("aiGenStatus");
+      btn.disabled = true;
+      statusEl.style.color = "var(--purple)";
+      statusEl.textContent = "Gemini AI yangi va murakkabroq test savollarini tayyorlamoqda...";
+
+      try {
+        aiDrafts = await generateQuestionsWithGemini(apiKey, subject, topic, level, count);
+        renderAiDrafts();
+        statusEl.style.color = "var(--success)";
+        statusEl.textContent = `${aiDrafts.length} ta yangi test savoli tayyorlandi! Keraklisini bazaga qo‘shing.`;
+      } catch (err) {
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = err.message || "Test yaratishda xatolik yuz berdi.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function renderAiDrafts() {
+      const container = document.getElementById("aiGeneratedDraftsContainer");
+      const addAllBtn = document.getElementById("addAllDraftsBtn");
+      const letters = ["A", "B", "C", "D"];
+
+      if (aiDrafts.length === 0) {
+        container.innerHTML = "";
+        addAllBtn.style.display = "none";
+        return;
+      }
+
+      addAllBtn.style.display = "inline-flex";
+
+      container.innerHTML = aiDrafts
+        .map(
+          (d, idx) => `
+          <div class="draft-card">
+            <div class="card-header" style="margin-bottom: 8px;">
+              <span class="badge badge-purple">Gemini Qoralama #${idx + 1} • ${escapeHtml(d.subject)}</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-success" style="padding: 6px 12px; font-size: 0.84rem;" onclick="publishDraft('${d.draftId}')">
+                  Bazaga qo‘shish
+                </button>
+                <button type="button" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.84rem;" onclick="removeDraft('${d.draftId}')">
+                  Bekor qilish
+                </button>
+              </div>
+            </div>
+            <p style="font-weight: 600; margin-bottom: 8px;">${escapeHtml(d.text)}</p>
+            <div style="font-size: 0.88rem; color: var(--muted);">
+              ${d.options.map((opt, i) => `<div><strong>${letters[i]}.</strong> ${escapeHtml(opt)}</div>`).join("")}
+            </div>
+            <div style="margin-top: 6px; font-size: 0.86rem; color: var(--success); font-weight: 600;">
+              To‘g‘ri javob: ${letters[d.correct]} (${escapeHtml(d.options[d.correct])})
+            </div>
+            ${d.explain ? `<div style="margin-top: 4px; font-size: 0.84rem; color: #3b0764;">Tahlil: ${escapeHtml(d.explain)}</div>` : ""}
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.publishDraft = function (draftId) {
+      const found = aiDrafts.find((d) => d.draftId === draftId);
+      if (!found) return;
+
+      questions.unshift({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        subject: found.subject,
+        text: found.text,
+        options: found.options,
+        correct: found.correct,
+        explain: found.explain
+      });
+      saveData(STORAGE_KEYS.QUESTIONS, questions);
+
+      aiDrafts = aiDrafts.filter((d) => d.draftId !== draftId);
+      renderAiDrafts();
+      if (testMode === "dtm") buildDtmQuestions(true);
+      else renderQuestions();
+      renderTeacherLists();
+    };
+
+    window.removeDraft = function (draftId) {
+      aiDrafts = aiDrafts.filter((d) => d.draftId !== draftId);
+      renderAiDrafts();
+    };
+
+    document.getElementById("addAllDraftsBtn").addEventListener("click", () => {
+      if (!isTeacherUnlocked || aiDrafts.length === 0) return;
+      aiDrafts.forEach((found, idx) => {
+        questions.unshift({
+          id: Date.now() + idx + Math.floor(Math.random() * 1000),
+          subject: found.subject,
+          text: found.text,
+          options: found.options,
+          correct: found.correct,
+          explain: found.explain
+        });
+      });
+      saveData(STORAGE_KEYS.QUESTIONS, questions);
+      const count = aiDrafts.length;
+      aiDrafts = [];
+      renderAiDrafts();
+      if (testMode === "dtm") buildDtmQuestions(true);
+      else renderQuestions();
+      renderTeacherLists();
+      alert(`${count} ta Gemini AI test savoli bazaga qo‘shildi!`);
+    });
+
     // PIN va O'qituvchi paneli
     function lockTeacherPanel() {
       isTeacherUnlocked = false;
+      aiDrafts = [];
       document.getElementById("pinLockScreen").style.display = "block";
       document.getElementById("teacherUnlockedContent").style.display = "none";
       document.getElementById("pinInput").value = "";
@@ -955,17 +1236,19 @@
       document.getElementById("pinLockScreen").style.display = "none";
       document.getElementById("teacherUnlockedContent").style.display = "block";
       document.getElementById("pinErrorMsg").textContent = "";
+      const savedKey = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "";
+      if (savedKey) {
+        document.getElementById("geminiApiKeyInput").value = savedKey;
+      }
+      renderAiDrafts();
       renderTeacherLists();
     }
 
     document.getElementById("pinUnlockForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const entered = document.getElementById("pinInput").value.trim();
-      if (entered === getSavedPin()) {
-        unlockTeacherPanel();
-      } else {
-        document.getElementById("pinErrorMsg").textContent = "PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.";
-      }
+      if (entered === getSavedPin()) unlockTeacherPanel();
+      else document.getElementById("pinErrorMsg").textContent = "PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.";
     });
 
     document.getElementById("lockTeacherBtn").addEventListener("click", lockTeacherPanel);
@@ -973,57 +1256,45 @@
     document.getElementById("changePinBtn").addEventListener("click", () => {
       const currentPin = getSavedPin();
       const oldInput = prompt("Joriy PIN-kodni kiriting:");
-      if (oldInput === null) return;
-      if (oldInput.trim() !== currentPin) {
+      if (oldInput === null || oldInput.trim() !== currentPin) {
         alert("Joriy PIN-kod noto‘g‘ri!");
         return;
       }
       const newPin = prompt("Yangi PIN-kodni kiriting (kamida 4 belgi):");
-      if (newPin === null) return;
-      const cleanNew = newPin.trim();
-      if (cleanNew.length < 4) {
+      if (newPin === null || newPin.trim().length < 4) {
         alert("PIN-kod kamida 4 ta belgidan iborat bo‘lishi kerak!");
         return;
       }
-      localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, cleanNew);
-      alert("PIN-kod muvaffaqiyatli o‘zgartirildi!");
+      localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, newPin.trim());
+      alert("PIN-kod o‘zgartirildi!");
     });
 
-    // Topshiriqlar bo'limi
+    // Topshiriqlar
     function renderTasks() {
       const container = document.getElementById("tasksContainer");
       const subj = document.getElementById("filterSubjectTask").value;
       const list = subj === "all" ? tasks : tasks.filter((t) => t.subject === subj);
-
       if (list.length === 0) {
         container.innerHTML = `<div class="card empty-state">Hozircha topshiriqlar mavjud emas.</div>`;
         return;
       }
-
       container.innerHTML = list
-        .map(
-          (t) => `
+        .map((t) => `
           <div class="card">
             <div class="card-header">
               <span class="badge">${escapeHtml(t.subject)}</span>
-              <span class="badge ${t.completed ? "badge-green" : "badge-amber"}">
-                ${t.completed ? "Bajarildi" : "Jarayonda"}
-              </span>
+              <span class="badge ${t.completed ? "badge-green" : "badge-amber"}">${t.completed ? "Bajarildi" : "Jarayonda"}</span>
             </div>
-            <h3 style="margin-bottom: 6px;">${escapeHtml(t.title)}</h3>
-            <p style="color: var(--text);">${escapeHtml(t.description)}</p>
-            <div class="task-meta">
-              <span>Muddati: <strong>${escapeHtml(t.deadline)}</strong></span>
-            </div>
-            <div style="margin-top: 14px;">
+            <h3 style="margin-bottom:6px;">${escapeHtml(t.title)}</h3>
+            <p>${escapeHtml(t.description)}</p>
+            <div class="task-meta"><span>Muddati: <strong>${escapeHtml(t.deadline)}</strong></span></div>
+            <div style="margin-top:14px;">
               <button class="btn ${t.completed ? "btn-outline" : "btn-success"}" type="button" onclick="toggleTask(${t.id})">
                 ${t.completed ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash"}
               </button>
             </div>
           </div>
-        `
-        )
-        .join("");
+        `).join("");
     }
 
     window.toggleTask = function (id) {
@@ -1035,7 +1306,6 @@
 
     document.getElementById("filterSubjectTask").addEventListener("change", renderTasks);
 
-    // O'qituvchi: Savol va topshiriq qo'shish
     document.getElementById("addQuestionForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isTeacherUnlocked) return;
@@ -1049,14 +1319,14 @@
           document.getElementById("opt2").value.trim(),
           document.getElementById("opt3").value.trim()
         ],
-        correct: Number(document.getElementById("correctOpt").value)
+        correct: Number(document.getElementById("correctOpt").value),
+        explain: document.getElementById("qExplain").value.trim()
       };
-
       questions.unshift(newQ);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
       e.target.reset();
       alert("Yangi test savoli saqlandi!");
-      if (testMode === "dtm") buildDtmQuestions();
+      if (testMode === "dtm") buildDtmQuestions(true);
       else renderQuestions();
       renderTeacherLists();
     });
@@ -1072,7 +1342,6 @@
         deadline: document.getElementById("tDeadline").value,
         completed: false
       };
-
       tasks.unshift(newT);
       saveData(STORAGE_KEYS.TASKS, tasks);
       e.target.reset();
@@ -1087,37 +1356,29 @@
       const letters = ["A", "B", "C", "D"];
 
       qListEl.innerHTML = questions.length
-        ? questions
-            .map(
-              (q) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);">
-                <div>
-                  <span class="badge">${escapeHtml(q.subject)}</span>
-                  <strong style="margin-left:6px;">${escapeHtml(q.text)}</strong>
-                  <div style="font-size:0.85rem; color:var(--success);">To‘g‘ri javob: ${letters[q.correct]} (${escapeHtml(q.options[q.correct])})</div>
-                </div>
-                <button class="btn btn-danger" type="button" onclick="deleteQuestion(${q.id})">O‘chirish</button>
+        ? questions.map((q) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <span class="badge">${escapeHtml(q.subject)}</span>
+                <strong style="margin-left:6px;">${escapeHtml(q.text)}</strong>
+                <div style="font-size:0.85rem;color:var(--success);">To‘g‘ri javob: ${letters[q.correct]} (${escapeHtml(q.options[q.correct])})</div>
               </div>
-            `
-            )
-            .join("")
+              <button class="btn btn-danger" type="button" onclick="deleteQuestion(${q.id})">O‘chirish</button>
+            </div>
+          `).join("")
         : `<p style="color:var(--muted);">Savollar yo‘q.</p>`;
 
       tListEl.innerHTML = tasks.length
-        ? tasks
-            .map(
-              (t) => `
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);">
-                <div>
-                  <span class="badge">${escapeHtml(t.subject)}</span>
-                  <strong style="margin-left:6px;">${escapeHtml(t.title)}</strong>
-                  <div style="font-size:0.85rem; color:var(--muted);">Muddat: ${escapeHtml(t.deadline)}</div>
-                </div>
-                <button class="btn btn-danger" type="button" onclick="deleteTask(${t.id})">O‘chirish</button>
+        ? tasks.map((t) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+              <div>
+                <span class="badge">${escapeHtml(t.subject)}</span>
+                <strong style="margin-left:6px;">${escapeHtml(t.title)}</strong>
+                <div style="font-size:0.85rem;color:var(--muted);">Muddat: ${escapeHtml(t.deadline)}</div>
               </div>
-            `
-            )
-            .join("")
+              <button class="btn btn-danger" type="button" onclick="deleteTask(${t.id})">O‘chirish</button>
+            </div>
+          `).join("")
         : `<p style="color:var(--muted);">Topshiriqlar yo‘q.</p>`;
     }
 
@@ -1125,7 +1386,7 @@
       if (!isTeacherUnlocked) return;
       questions = questions.filter((q) => q.id !== id);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
-      if (testMode === "dtm") buildDtmQuestions();
+      if (testMode === "dtm") buildDtmQuestions(true);
       else renderQuestions();
       renderTeacherLists();
     };
@@ -1144,7 +1405,7 @@
       tasks = structuredClone(DEFAULT_TASKS);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
       saveData(STORAGE_KEYS.TASKS, tasks);
-      if (testMode === "dtm") buildDtmQuestions();
+      if (testMode === "dtm") buildDtmQuestions(true);
       else renderQuestions();
       renderTasks();
       renderTeacherLists();
@@ -1159,7 +1420,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Dastlabki render
     getSavedPin();
     renderQuestions();
     renderTasks();
