@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Testlar va Topshiriqlar — Abituriyent va O‘qituvchilar Portali</title>
+  <title>Testlar va Topshiriqlar — DTM Blok Test va O‘qituvchilar Portali</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -41,7 +41,7 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       padding: 0 16px;
     }
@@ -143,10 +143,24 @@
       color: #b45309;
     }
 
+    .badge-purple {
+      background: #f3e8ff;
+      color: #7e22ce;
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
+    }
+
+    .grid-dtm {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
     }
 
     label {
@@ -235,6 +249,32 @@
       background: var(--bg);
     }
 
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .mode-btn.active {
+      background: var(--card);
+      color: var(--primary-dark);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
     .option-item {
       display: flex;
       align-items: center;
@@ -292,6 +332,21 @@
       color: var(--primary-dark);
     }
 
+    .breakdown-list {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .breakdown-item {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
     .task-meta {
       display: flex;
       flex-wrap: wrap;
@@ -334,7 +389,7 @@
       <div class="header-top">
         <div class="brand">
           <h1>Testlar va Topshiriqlar</h1>
-          <p>Abituriyentlar uchun test sinovlari va o‘qituvchilar uchun topshiriqlar platformasi</p>
+          <p>Abituriyentlar uchun DTM blok testlar va o‘qituvchilar uchun topshiriqlar platformasi</p>
         </div>
         <div class="timer-box" id="timerDisplay">Vaqt: 00:00</div>
       </div>
@@ -354,27 +409,81 @@
         <div class="card-header">
           <div>
             <h2>Test sinovi</h2>
-            <p style="color: var(--muted); font-size: 0.9rem;">Fanni tanlang, javoblarni belgilang va natijani tekshiring.</p>
+            <p style="color: var(--muted); font-size: 0.9rem;">Oddiy fan bo‘yicha yoki DTM blok test formatida test ishlang.</p>
           </div>
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <select id="filterSubjectTest" style="margin: 0; width: auto;">
-              <option value="all">Barcha fanlar</option>
-              <option value="Matematika">Matematika</option>
-              <option value="Ingliz tili">Ingliz tili</option>
-              <option value="Tarix">Tarix</option>
-              <option value="Informatika">Informatika</option>
-              <option value="Ona tili">Ona tili</option>
-            </select>
-            <button class="btn btn-outline" id="resetTestBtn">Qayta boshlash</button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <div class="mode-switch">
+              <button class="mode-btn active" id="modeNormalBtn" type="button">Oddiy test</button>
+              <button class="mode-btn" id="modeDtmBtn" type="button">DTM Blok test</button>
+            </div>
+            <button class="btn btn-outline" id="resetTestBtn" type="button">Qayta boshlash</button>
           </div>
         </div>
-        <div id="testResultSummary"></div>
+
+        <!-- Oddiy rejim filtri -->
+        <div id="normalFilterRow" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <label for="filterSubjectTest" style="margin: 0;">Fan:</label>
+          <select id="filterSubjectTest" style="margin: 0; width: auto;">
+            <option value="all">Barcha fanlar</option>
+            <option value="Matematika">Matematika</option>
+            <option value="Ingliz tili">Ingliz tili</option>
+            <option value="Tarix">Tarix</option>
+            <option value="Informatika">Informatika</option>
+            <option value="Ona tili">Ona tili</option>
+            <option value="Fizika">Fizika</option>
+            <option value="Biologiya">Biologiya</option>
+          </select>
+        </div>
+
+        <!-- DTM blok sozlamalari -->
+        <div id="dtmConfigRow" style="display: none;">
+          <p style="font-size: 0.88rem; color: var(--muted);">
+            <strong>DTM Blok hisobi:</strong> 1-asosiy fan (<strong>3.1 ball</strong>), 2-asosiy fan (<strong>2.1 ball</strong>), 3 ta majburiy fan — Ona tili, Matematika, Tarix (har biri <strong>1.1 ball</strong>).
+          </p>
+          <div class="grid-dtm">
+            <div>
+              <label for="dtmMain1">1-asosiy fan (3.1 ball)</label>
+              <select id="dtmMain1" style="margin: 0;">
+                <option value="Matematika">Matematika</option>
+                <option value="Ingliz tili">Ingliz tili</option>
+                <option value="Tarix">Tarix</option>
+                <option value="Informatika">Informatika</option>
+                <option value="Ona tili">Ona tili</option>
+                <option value="Fizika">Fizika</option>
+                <option value="Biologiya">Biologiya</option>
+              </select>
+            </div>
+            <div>
+              <label for="dtmMain2">2-asosiy fan (2.1 ball)</label>
+              <select id="dtmMain2" style="margin: 0;">
+                <option value="Ingliz tili">Ingliz tili</option>
+                <option value="Matematika">Matematika</option>
+                <option value="Tarix">Tarix</option>
+                <option value="Informatika">Informatika</option>
+                <option value="Ona tili">Ona tili</option>
+                <option value="Fizika">Fizika</option>
+                <option value="Biologiya">Biologiya</option>
+              </select>
+            </div>
+            <div>
+              <label>Majburiy fanlar (1.1 ball)</label>
+              <div style="font-size: 0.88rem; padding: 8px 0; color: var(--text);">
+                Ona tili • Matematika • Tarix
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 12px;">
+            <button class="btn btn-primary" id="buildDtmBtn" type="button">DTM blok testni shakllantirish</button>
+          </div>
+        </div>
+
+        <div id="testResultSummary" style="margin-top: 14px;"></div>
       </div>
 
       <div id="questionsContainer"></div>
 
       <div id="submitTestBar" style="text-align: right; margin-top: 12px;">
-        <button class="btn btn-success" id="finishTestBtn" style="padding: 12px 24px; font-size: 1rem;">
+        <button class="btn btn-success" id="finishTestBtn" type="button" style="padding: 12px 24px; font-size: 1rem;">
           Testni yakunlash va natijani ko‘rish
         </button>
       </div>
@@ -395,6 +504,8 @@
             <option value="Tarix">Tarix</option>
             <option value="Informatika">Informatika</option>
             <option value="Ona tili">Ona tili</option>
+            <option value="Fizika">Fizika</option>
+            <option value="Biologiya">Biologiya</option>
           </select>
         </div>
       </div>
@@ -403,11 +514,10 @@
 
     <!-- 3. O'QITUVCHI PANELI (PIN HIMOYALI) -->
     <section id="teacher-panel" class="section">
-      <!-- PIN kod kirish oynasi -->
       <div id="pinLockScreen" class="card pin-box">
         <h2 style="margin-bottom: 8px;">O‘qituvchi bo‘limiga kirish</h2>
         <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
-          Savol va topshiriqlarni boshqarish uchun 4 xonali yoki undan uzun PIN-kodni kiriting.
+          Savol va topshiriqlarni boshqarish uchun PIN-kodni kiriting.
         </p>
         <form id="pinUnlockForm">
           <label for="pinInput">PIN-kod</label>
@@ -422,11 +532,10 @@
           <button type="submit" class="btn btn-primary" style="width: 100%;">Kirish</button>
         </form>
         <p style="color: var(--muted); font-size: 0.8rem; margin-top: 12px;">
-          Standart PIN-kod: <strong>1234</strong> (kirgach, xohlasangiz o‘zgartirishingiz mumkin).
+          Standart PIN-kod: <strong>1234</strong>
         </p>
       </div>
 
-      <!-- Himoyalangan asosiy o'qituvchi kontenti -->
       <div id="teacherUnlockedContent" style="display: none;">
         <div class="card">
           <div class="card-header">
@@ -435,14 +544,13 @@
               <p style="color: var(--muted); font-size: 0.9rem;">Bo‘lim faol. Ishni tugatgach panelni qulflang.</p>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <button class="btn btn-outline" id="changePinBtn">PIN-kodni o‘zgartirish</button>
-              <button class="btn btn-danger" id="lockTeacherBtn">Chiqish (Qulflash)</button>
+              <button class="btn btn-outline" id="changePinBtn" type="button">PIN-kodni o‘zgartirish</button>
+              <button class="btn btn-danger" id="lockTeacherBtn" type="button">Chiqish (Qulflash)</button>
             </div>
           </div>
         </div>
 
         <div class="grid-2">
-          <!-- Yangi test savoli qo'shish -->
           <div class="card">
             <h3 style="margin-bottom: 12px;">Yangi test savoli qo‘shish</h3>
             <form id="addQuestionForm">
@@ -453,10 +561,12 @@
                 <option value="Tarix">Tarix</option>
                 <option value="Informatika">Informatika</option>
                 <option value="Ona tili">Ona tili</option>
+                <option value="Fizika">Fizika</option>
+                <option value="Biologiya">Biologiya</option>
               </select>
 
               <label for="qText">Savol matni</label>
-              <textarea id="qText" placeholder="Masalan: 15 foiz 200 ning qanchasiga teng?" required></textarea>
+              <textarea id="qText" placeholder="Masalan: Agar x + 5 = 12 bo‘lsa, 3x ni toping." required></textarea>
 
               <label>Variantlar (A, B, C, D)</label>
               <input type="text" id="opt0" placeholder="A varianti" required />
@@ -476,7 +586,6 @@
             </form>
           </div>
 
-          <!-- Yangi topshiriq joylash -->
           <div class="card">
             <h3 style="margin-bottom: 12px;">Yangi topshiriq joylash</h3>
             <form id="addTaskForm">
@@ -487,6 +596,8 @@
                 <option value="Tarix">Tarix</option>
                 <option value="Informatika">Informatika</option>
                 <option value="Ona tili">Ona tili</option>
+                <option value="Fizika">Fizika</option>
+                <option value="Biologiya">Biologiya</option>
               </select>
 
               <label for="tTitle">Topshiriq sarlavhasi</label>
@@ -503,11 +614,10 @@
           </div>
         </div>
 
-        <!-- Mavjud savollar va topshiriqlarni boshqarish -->
         <div class="card">
           <div class="card-header">
             <h3>Mavjud savollar ro‘yxati</h3>
-            <button class="btn btn-outline" id="restoreDefaultsBtn">Standart namunalarni tiklash</button>
+            <button class="btn btn-outline" id="restoreDefaultsBtn" type="button">Standart namunalarni tiklash</button>
           </div>
           <div id="teacherQuestionsList"></div>
         </div>
@@ -522,7 +632,7 @@
 
   <script>
     const STORAGE_KEYS = {
-      QUESTIONS: "tvt_questions_v1",
+      QUESTIONS: "tvt_questions_v2",
       TASKS: "tvt_tasks_v1",
       TEACHER_PIN: "tvt_teacher_pin_v1"
     };
@@ -530,34 +640,15 @@
     const DEFAULT_PIN = "1234";
 
     const DEFAULT_QUESTIONS = [
-      {
-        id: 1,
-        subject: "Matematika",
-        text: "Agar x + 5 = 12 bo‘lsa, 3x qiymatini toping.",
-        options: ["15", "21", "36", "51"],
-        correct: 1
-      },
-      {
-        id: 2,
-        subject: "Ingliz tili",
-        text: "Choose the correct word: She ___ to university every day.",
-        options: ["go", "goes", "going", "gone"],
-        correct: 1
-      },
-      {
-        id: 3,
-        subject: "Tarix",
-        text: "Samarqand shahri qachon Amir Temur saltanatining poytaxtiga aylangan?",
-        options: ["1365-yil", "1370-yil", "1380-yil", "1405-yil"],
-        correct: 1
-      },
-      {
-        id: 4,
-        subject: "Informatika",
-        text: "HTML tilida asosiy sarlavha qaysi teg yordamida yoziladi?",
-        options: ["<p>", "<head>", "<h1>", "<title>"],
-        correct: 2
-      }
+      { id: 1, subject: "Matematika", text: "Agar x + 5 = 12 bo‘lsa, 3x qiymatini toping.", options: ["15", "21", "36", "51"], correct: 1 },
+      { id: 2, subject: "Matematika", text: "Kvadratning tomoni 6 sm bo‘lsa, yuzini toping.", options: ["12 sm²", "24 sm²", "36 sm²", "48 sm²"], correct: 2 },
+      { id: 3, subject: "Ingliz tili", text: "Choose the correct word: She ___ to university every day.", options: ["go", "goes", "going", "gone"], correct: 1 },
+      { id: 4, subject: "Ingliz tili", text: "Which word is a synonym for 'important'?", options: ["tiny", "essential", "rare", "weak"], correct: 1 },
+      { id: 5, subject: "Tarix", text: "Samarqand shahri qachon Amir Temur saltanatining poytaxtiga aylangan?", options: ["1365-yil", "1370-yil", "1380-yil", "1405-yil"], correct: 1 },
+      { id: 6, subject: "Tarix", text: "O‘zbekiston Respublikasi Davlat gerbi qachon qabul qilingan?", options: ["1991-yil 31-avgust", "1992-yil 2-iyul", "1992-yil 8-dekabr", "1993-yil 10-yanvar"], correct: 1 },
+      { id: 7, subject: "Ona tili", text: "Qaysi so‘z imloviy jihatdan to‘g‘ri yozilgan?", options: ["muttaxassis", "mutaxassis", "mutaxasis", "muttaxis"], correct: 1 },
+      { id: 8, subject: "Ona tili", text: "'Kitob' so‘ziga egalik qo‘shimchasi (III shaxs) qo‘shilganda qanday yoziladi?", options: ["kitobi", "kitobsi", "kitobini", "kitobda"], correct: 0 },
+      { id: 9, subject: "Informatika", text: "HTML tilida asosiy sarlavha qaysi teg yordamida yoziladi?", options: ["<p>", "<head>", "<h1>", "<title>"], correct: 2 }
     ];
 
     const DEFAULT_TASKS = [
@@ -612,6 +703,9 @@
     let secondsElapsed = 0;
     let isTeacherUnlocked = false;
 
+    let testMode = "normal"; // "normal" | "dtm"
+    let dtmSessionQuestions = []; // { ...question, blockLabel, weight }
+
     // Taymer
     setInterval(() => {
       if (!testSubmitted) {
@@ -622,7 +716,7 @@
       }
     }, 1000);
 
-    // Tab almashish (boshqa tabga o'tganda o'qituvchi paneli avtomatik qulflanadi)
+    // Tab almashish
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.dataset.tab !== "teacher-panel" && isTeacherUnlocked) {
@@ -638,66 +732,77 @@
       });
     });
 
-    function lockTeacherPanel() {
-      isTeacherUnlocked = false;
-      document.getElementById("pinLockScreen").style.display = "block";
-      document.getElementById("teacherUnlockedContent").style.display = "none";
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinErrorMsg").textContent = "";
-    }
-
-    function unlockTeacherPanel() {
-      isTeacherUnlocked = true;
-      document.getElementById("pinLockScreen").style.display = "none";
-      document.getElementById("teacherUnlockedContent").style.display = "block";
-      document.getElementById("pinErrorMsg").textContent = "";
-      renderTeacherLists();
-    }
-
-    document.getElementById("pinUnlockForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const entered = document.getElementById("pinInput").value.trim();
-      const currentPin = getSavedPin();
-      if (entered === currentPin) {
-        unlockTeacherPanel();
-      } else {
-        document.getElementById("pinErrorMsg").textContent = "PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.";
-      }
+    // Rejim almashish (Oddiy / DTM Blok)
+    document.getElementById("modeNormalBtn").addEventListener("click", () => {
+      testMode = "normal";
+      testSubmitted = false;
+      userAnswers = {};
+      document.getElementById("testResultSummary").innerHTML = "";
+      document.getElementById("modeNormalBtn").classList.add("active");
+      document.getElementById("modeDtmBtn").classList.remove("active");
+      document.getElementById("normalFilterRow").style.display = "flex";
+      document.getElementById("dtmConfigRow").style.display = "none";
+      renderQuestions();
     });
 
-    document.getElementById("lockTeacherBtn").addEventListener("click", lockTeacherPanel);
-
-    document.getElementById("changePinBtn").addEventListener("click", () => {
-      const currentPin = getSavedPin();
-      const oldInput = prompt("Joriy PIN-kodni kiriting:");
-      if (oldInput === null) return;
-      if (oldInput.trim() !== currentPin) {
-        alert("Joriy PIN-kod noto‘g‘ri!");
-        return;
-      }
-      const newPin = prompt("Yangi PIN-kodni kiriting (kamida 4 belgi):");
-      if (newPin === null) return;
-      const cleanNew = newPin.trim();
-      if (cleanNew.length < 4) {
-        alert("PIN-kod kamida 4 ta belgidan iborat bo‘lishi kerak!");
-        return;
-      }
-      localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, cleanNew);
-      alert("PIN-kod muvaffaqiyatli o‘zgartirildi!");
+    document.getElementById("modeDtmBtn").addEventListener("click", () => {
+      testMode = "dtm";
+      document.getElementById("modeDtmBtn").classList.add("active");
+      document.getElementById("modeNormalBtn").classList.remove("active");
+      document.getElementById("normalFilterRow").style.display = "none";
+      document.getElementById("dtmConfigRow").style.display = "block";
+      buildDtmQuestions();
     });
 
-    function getFilteredQuestions() {
+    document.getElementById("buildDtmBtn").addEventListener("click", buildDtmQuestions);
+
+    function buildDtmQuestions() {
+      const m1 = document.getElementById("dtmMain1").value;
+      const m2 = document.getElementById("dtmMain2").value;
+
+      const blocks = [
+        { subject: m1, weight: 3.1, label: "1-asosiy fan (3.1 ball)", limit: 30 },
+        { subject: m2, weight: 2.1, label: "2-asosiy fan (2.1 ball)", limit: 30 },
+        { subject: "Ona tili", weight: 1.1, label: "Majburiy fan — Ona tili (1.1 ball)", limit: 10 },
+        { subject: "Matematika", weight: 1.1, label: "Majburiy fan — Matematika (1.1 ball)", limit: 10 },
+        { subject: "Tarix", weight: 1.1, label: "Majburiy fan — Tarix (1.1 ball)", limit: 10 }
+      ];
+
+      const collected = [];
+      blocks.forEach((blk) => {
+        const matching = questions.filter((q) => q.subject === blk.subject).slice(0, blk.limit);
+        matching.forEach((q) => {
+          collected.push({
+            ...q,
+            blockLabel: blk.label,
+            weight: blk.weight
+          });
+        });
+      });
+
+      dtmSessionQuestions = collected;
+      userAnswers = {};
+      testSubmitted = false;
+      document.getElementById("testResultSummary").innerHTML = "";
+      renderQuestions();
+    }
+
+    function getActiveQuestions() {
+      if (testMode === "dtm") {
+        return dtmSessionQuestions;
+      }
       const subj = document.getElementById("filterSubjectTest").value;
-      return subj === "all" ? questions : questions.filter((q) => q.subject === subj);
+      const base = subj === "all" ? questions : questions.filter((q) => q.subject === subj);
+      return base.map((q) => ({ ...q, blockLabel: q.subject, weight: 1 }));
     }
 
     function renderQuestions() {
       const container = document.getElementById("questionsContainer");
-      const list = getFilteredQuestions();
+      const list = getActiveQuestions();
       const letters = ["A", "B", "C", "D"];
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="card empty-state">Tanlangan fan bo‘yicha hali test savollari yo‘q. "O‘qituvchi paneli"dan yangi savol qo‘shishingiz mumkin.</div>`;
+        container.innerHTML = `<div class="card empty-state">Tanlangan rejim yoki fan bo‘yicha hali savollar topilmadi. "O‘qituvchi paneli"dan yangi test savollari qo‘shishingiz mumkin.</div>`;
         document.getElementById("submitTestBar").style.display = "none";
         return;
       }
@@ -710,7 +815,10 @@
           return `
             <div class="card">
               <div class="card-header">
-                <span class="badge">${q.subject}</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <span class="badge">${escapeHtml(q.subject)}</span>
+                  ${testMode === "dtm" ? `<span class="badge badge-purple">${escapeHtml(q.blockLabel)}</span>` : ""}
+                </div>
                 <span style="color: var(--muted); font-size: 0.85rem;">Savol #${idx + 1}</span>
               </div>
               <p style="font-weight: 600; font-size: 1.05rem; margin-bottom: 14px;">${escapeHtml(q.text)}</p>
@@ -745,28 +853,71 @@
     };
 
     document.getElementById("finishTestBtn").addEventListener("click", () => {
-      const list = getFilteredQuestions();
+      const list = getActiveQuestions();
       if (list.length === 0) return;
 
-      let correctCount = 0;
-      list.forEach((q) => {
-        if (userAnswers[q.id] === q.correct) correctCount++;
-      });
-
       testSubmitted = true;
-      const percent = Math.round((correctCount / list.length) * 100);
 
-      document.getElementById("testResultSummary").innerHTML = `
-        <div class="result-box">
-          <div style="font-size: 0.95rem; color: var(--muted);">Test natijasi</div>
-          <div class="result-score">${correctCount} / ${list.length} ta to‘g‘ri (${percent}%)</div>
-          <p style="margin-top: 6px; font-size: 0.92rem;">
-            ${percent >= 80 ? "Ajoyib natija! Davlat test imtihoniga yaxshi tayyorgarlik ko‘rilmoqda." :
-              percent >= 50 ? "Yaxshi natija, lekin xato qilingan savollarni qayta ko‘rib chiqing." :
-              "Mavzularni mustahkamlab, testni yana bir bor ishlab ko‘ring."}
-          </p>
-        </div>
-      `;
+      if (testMode === "dtm") {
+        let totalScore = 0;
+        let maxScore = 0;
+        let totalCorrect = 0;
+        const statsByBlock = {};
+
+        list.forEach((q) => {
+          const key = q.blockLabel;
+          if (!statsByBlock[key]) {
+            statsByBlock[key] = { label: key, correct: 0, total: 0, score: 0, max: 0 };
+          }
+          statsByBlock[key].total++;
+          statsByBlock[key].max += q.weight;
+          maxScore += q.weight;
+
+          if (userAnswers[q.id] === q.correct) {
+            totalCorrect++;
+            totalScore += q.weight;
+            statsByBlock[key].correct++;
+            statsByBlock[key].score += q.weight;
+          }
+        });
+
+        const breakdownHtml = Object.values(statsByBlock)
+          .map(
+            (st) => `
+            <div class="breakdown-item">
+              <div style="font-weight:700;">${escapeHtml(st.label)}</div>
+              <div>To‘g‘ri: <strong>${st.correct} / ${st.total}</strong></div>
+              <div>Ball: <strong>${st.score.toFixed(1)}</strong> / ${st.max.toFixed(1)}</div>
+            </div>
+          `
+          )
+          .join("");
+
+        document.getElementById("testResultSummary").innerHTML = `
+          <div class="result-box">
+            <div style="font-size: 0.92rem; color: var(--muted);">DTM Blok Test Natijasi</div>
+            <div class="result-score">${totalScore.toFixed(1)} ball <span style="font-size:1rem; font-weight:600; color:var(--muted);">/ ${maxScore.toFixed(1)} max (To‘g‘ri: ${totalCorrect} / ${list.length})</span></div>
+            <div class="breakdown-list">${breakdownHtml}</div>
+          </div>
+        `;
+      } else {
+        let correctCount = 0;
+        list.forEach((q) => {
+          if (userAnswers[q.id] === q.correct) correctCount++;
+        });
+        const percent = Math.round((correctCount / list.length) * 100);
+        document.getElementById("testResultSummary").innerHTML = `
+          <div class="result-box">
+            <div style="font-size: 0.95rem; color: var(--muted);">Test natijasi</div>
+            <div class="result-score">${correctCount} / ${list.length} ta to‘g‘ri (${percent}%)</div>
+            <p style="margin-top: 6px; font-size: 0.92rem;">
+              ${percent >= 80 ? "Ajoyib natija! Davlat test imtihoniga yaxshi tayyorgarlik ko‘rilmoqda." :
+                percent >= 50 ? "Yaxshi natija, lekin xato qilingan savollarni qayta ko‘rib chiqing." :
+                "Mavzularni mustahkamlab, testni yana bir bor ishlab ko‘ring."}
+            </p>
+          </div>
+        `;
+      }
 
       renderQuestions();
     });
@@ -776,13 +927,66 @@
       testSubmitted = false;
       secondsElapsed = 0;
       document.getElementById("testResultSummary").innerHTML = "";
-      renderQuestions();
+      if (testMode === "dtm") {
+        buildDtmQuestions();
+      } else {
+        renderQuestions();
+      }
     });
 
     document.getElementById("filterSubjectTest").addEventListener("change", () => {
       testSubmitted = false;
+      userAnswers = {};
       document.getElementById("testResultSummary").innerHTML = "";
       renderQuestions();
+    });
+
+    // PIN va O'qituvchi paneli
+    function lockTeacherPanel() {
+      isTeacherUnlocked = false;
+      document.getElementById("pinLockScreen").style.display = "block";
+      document.getElementById("teacherUnlockedContent").style.display = "none";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErrorMsg").textContent = "";
+    }
+
+    function unlockTeacherPanel() {
+      isTeacherUnlocked = true;
+      document.getElementById("pinLockScreen").style.display = "none";
+      document.getElementById("teacherUnlockedContent").style.display = "block";
+      document.getElementById("pinErrorMsg").textContent = "";
+      renderTeacherLists();
+    }
+
+    document.getElementById("pinUnlockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("pinInput").value.trim();
+      if (entered === getSavedPin()) {
+        unlockTeacherPanel();
+      } else {
+        document.getElementById("pinErrorMsg").textContent = "PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.";
+      }
+    });
+
+    document.getElementById("lockTeacherBtn").addEventListener("click", lockTeacherPanel);
+
+    document.getElementById("changePinBtn").addEventListener("click", () => {
+      const currentPin = getSavedPin();
+      const oldInput = prompt("Joriy PIN-kodni kiriting:");
+      if (oldInput === null) return;
+      if (oldInput.trim() !== currentPin) {
+        alert("Joriy PIN-kod noto‘g‘ri!");
+        return;
+      }
+      const newPin = prompt("Yangi PIN-kodni kiriting (kamida 4 belgi):");
+      if (newPin === null) return;
+      const cleanNew = newPin.trim();
+      if (cleanNew.length < 4) {
+        alert("PIN-kod kamida 4 ta belgidan iborat bo‘lishi kerak!");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, cleanNew);
+      alert("PIN-kod muvaffaqiyatli o‘zgartirildi!");
     });
 
     // Topshiriqlar bo'limi
@@ -801,7 +1005,7 @@
           (t) => `
           <div class="card">
             <div class="card-header">
-              <span class="badge">${t.subject}</span>
+              <span class="badge">${escapeHtml(t.subject)}</span>
               <span class="badge ${t.completed ? "badge-green" : "badge-amber"}">
                 ${t.completed ? "Bajarildi" : "Jarayonda"}
               </span>
@@ -809,10 +1013,10 @@
             <h3 style="margin-bottom: 6px;">${escapeHtml(t.title)}</h3>
             <p style="color: var(--text);">${escapeHtml(t.description)}</p>
             <div class="task-meta">
-              <span>Muddati: <strong>${t.deadline}</strong></span>
+              <span>Muddati: <strong>${escapeHtml(t.deadline)}</strong></span>
             </div>
             <div style="margin-top: 14px;">
-              <button class="btn ${t.completed ? "btn-outline" : "btn-success"}" onclick="toggleTask(${t.id})">
+              <button class="btn ${t.completed ? "btn-outline" : "btn-success"}" type="button" onclick="toggleTask(${t.id})">
                 ${t.completed ? "Bajarilmagan deb belgilash" : "Bajarildi deb belgilash"}
               </button>
             </div>
@@ -831,7 +1035,7 @@
 
     document.getElementById("filterSubjectTask").addEventListener("change", renderTasks);
 
-    // O'qituvchi: Yangi savol qo'shish
+    // O'qituvchi: Savol va topshiriq qo'shish
     document.getElementById("addQuestionForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isTeacherUnlocked) return;
@@ -852,11 +1056,11 @@
       saveData(STORAGE_KEYS.QUESTIONS, questions);
       e.target.reset();
       alert("Yangi test savoli saqlandi!");
-      renderQuestions();
+      if (testMode === "dtm") buildDtmQuestions();
+      else renderQuestions();
       renderTeacherLists();
     });
 
-    // O'qituvchi: Yangi topshiriq qo'shish
     document.getElementById("addTaskForm").addEventListener("submit", (e) => {
       e.preventDefault();
       if (!isTeacherUnlocked) return;
@@ -888,11 +1092,11 @@
               (q) => `
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);">
                 <div>
-                  <span class="badge">${q.subject}</span>
+                  <span class="badge">${escapeHtml(q.subject)}</span>
                   <strong style="margin-left:6px;">${escapeHtml(q.text)}</strong>
                   <div style="font-size:0.85rem; color:var(--success);">To‘g‘ri javob: ${letters[q.correct]} (${escapeHtml(q.options[q.correct])})</div>
                 </div>
-                <button class="btn btn-danger" onclick="deleteQuestion(${q.id})">O‘chirish</button>
+                <button class="btn btn-danger" type="button" onclick="deleteQuestion(${q.id})">O‘chirish</button>
               </div>
             `
             )
@@ -905,11 +1109,11 @@
               (t) => `
               <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border);">
                 <div>
-                  <span class="badge">${t.subject}</span>
+                  <span class="badge">${escapeHtml(t.subject)}</span>
                   <strong style="margin-left:6px;">${escapeHtml(t.title)}</strong>
-                  <div style="font-size:0.85rem; color:var(--muted);">Muddat: ${t.deadline}</div>
+                  <div style="font-size:0.85rem; color:var(--muted);">Muddat: ${escapeHtml(t.deadline)}</div>
                 </div>
-                <button class="btn btn-danger" onclick="deleteTask(${t.id})">O‘chirish</button>
+                <button class="btn btn-danger" type="button" onclick="deleteTask(${t.id})">O‘chirish</button>
               </div>
             `
             )
@@ -921,7 +1125,8 @@
       if (!isTeacherUnlocked) return;
       questions = questions.filter((q) => q.id !== id);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
-      renderQuestions();
+      if (testMode === "dtm") buildDtmQuestions();
+      else renderQuestions();
       renderTeacherLists();
     };
 
@@ -939,7 +1144,8 @@
       tasks = structuredClone(DEFAULT_TASKS);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
       saveData(STORAGE_KEYS.TASKS, tasks);
-      renderQuestions();
+      if (testMode === "dtm") buildDtmQuestions();
+      else renderQuestions();
       renderTasks();
       renderTeacherLists();
       alert("Standart namunalar tiklandi.");
