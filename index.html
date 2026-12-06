@@ -157,6 +157,7 @@
     }
 
     input[type="text"],
+    input[type="password"],
     input[type="date"],
     select,
     textarea {
@@ -306,6 +307,20 @@
       color: var(--muted);
     }
 
+    .pin-box {
+      max-width: 420px;
+      margin: 24px auto;
+      text-align: center;
+    }
+
+    .pin-error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      min-height: 20px;
+    }
+
     @media (max-width: 600px) {
       .brand h1 {
         font-size: 1.25rem;
@@ -327,7 +342,7 @@
       <div class="nav-tabs">
         <button class="tab-btn active" data-tab="student-test">Abituriyent: Test yechish</button>
         <button class="tab-btn" data-tab="student-tasks">Abituriyent: Topshiriqlar</button>
-        <button class="tab-btn" data-tab="teacher-panel">O‘qituvchi: Savol va Topshiriq qo‘shish</button>
+        <button class="tab-btn" data-tab="teacher-panel">O‘qituvchi paneli (PIN)</button>
       </div>
     </div>
   </header>
@@ -386,82 +401,121 @@
       <div id="tasksContainer"></div>
     </section>
 
-    <!-- 3. O'QITUVCHI PANELI -->
+    <!-- 3. O'QITUVCHI PANELI (PIN HIMOYALI) -->
     <section id="teacher-panel" class="section">
-      <div class="grid-2">
-        <!-- Yangi test savoli qo'shish -->
-        <div class="card">
-          <h2 style="margin-bottom: 12px;">Yangi test savoli qo‘shish</h2>
-          <form id="addQuestionForm">
-            <label for="qSubject">Fan</label>
-            <select id="qSubject" required>
-              <option value="Matematika">Matematika</option>
-              <option value="Ingliz tili">Ingliz tili</option>
-              <option value="Tarix">Tarix</option>
-              <option value="Informatika">Informatika</option>
-              <option value="Ona tili">Ona tili</option>
-            </select>
-
-            <label for="qText">Savol matni</label>
-            <textarea id="qText" placeholder="Masalan: 15 foiz 200 ning qanchasiga teng?" required></textarea>
-
-            <label>Variantlar (A, B, C, D)</label>
-            <input type="text" id="opt0" placeholder="A varianti" required />
-            <input type="text" id="opt1" placeholder="B varianti" required />
-            <input type="text" id="opt2" placeholder="C varianti" required />
-            <input type="text" id="opt3" placeholder="D varianti" required />
-
-            <label for="correctOpt">To‘g‘ri javob</label>
-            <select id="correctOpt">
-              <option value="0">A</option>
-              <option value="1">B</option>
-              <option value="2">C</option>
-              <option value="3">D</option>
-            </select>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Savolni saqlash</button>
-          </form>
-        </div>
-
-        <!-- Yangi topshiriq joylash -->
-        <div class="card">
-          <h2 style="margin-bottom: 12px;">Yangi topshiriq joylash</h2>
-          <form id="addTaskForm">
-            <label for="tSubject">Fan</label>
-            <select id="tSubject" required>
-              <option value="Matematika">Matematika</option>
-              <option value="Ingliz tili">Ingliz tili</option>
-              <option value="Tarix">Tarix</option>
-              <option value="Informatika">Informatika</option>
-              <option value="Ona tili">Ona tili</option>
-            </select>
-
-            <label for="tTitle">Topshiriq sarlavhasi</label>
-            <input type="text" id="tTitle" placeholder="Masalan: Kvadrat tenglamalar — 20 ta misol" required />
-
-            <label for="tDesc">Topshiriq sharti va ko‘rsatmalar</label>
-            <textarea id="tDesc" placeholder="Qaysi sahifa, qanday tartibda bajarish va qanday topshirish kerakligini yozing..." required></textarea>
-
-            <label for="tDeadline">Topshirish muddati</label>
-            <input type="date" id="tDeadline" required />
-
-            <button type="submit" class="btn btn-success" style="width: 100%;">Topshiriqni joylash</button>
-          </form>
-        </div>
+      <!-- PIN kod kirish oynasi -->
+      <div id="pinLockScreen" class="card pin-box">
+        <h2 style="margin-bottom: 8px;">O‘qituvchi bo‘limiga kirish</h2>
+        <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
+          Savol va topshiriqlarni boshqarish uchun 4 xonali yoki undan uzun PIN-kodni kiriting.
+        </p>
+        <form id="pinUnlockForm">
+          <label for="pinInput">PIN-kod</label>
+          <input
+            type="password"
+            id="pinInput"
+            placeholder="PIN-kodni kiriting (standart: 1234)"
+            autocomplete="off"
+            required
+          />
+          <div class="pin-error" id="pinErrorMsg"></div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Kirish</button>
+        </form>
+        <p style="color: var(--muted); font-size: 0.8rem; margin-top: 12px;">
+          Standart PIN-kod: <strong>1234</strong> (kirgach, xohlasangiz o‘zgartirishingiz mumkin).
+        </p>
       </div>
 
-      <!-- Mavjud savollar va topshiriqlarni boshqarish -->
-      <div class="card">
-        <div class="card-header">
-          <h3>Mavjud savollar ro‘yxati</h3>
-          <button class="btn btn-outline" id="restoreDefaultsBtn">Standart namunalarni tiklash</button>
+      <!-- Himoyalangan asosiy o'qituvchi kontenti -->
+      <div id="teacherUnlockedContent" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>O‘qituvchi boshqaruv paneli</h2>
+              <p style="color: var(--muted); font-size: 0.9rem;">Bo‘lim faol. Ishni tugatgach panelni qulflang.</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button class="btn btn-outline" id="changePinBtn">PIN-kodni o‘zgartirish</button>
+              <button class="btn btn-danger" id="lockTeacherBtn">Chiqish (Qulflash)</button>
+            </div>
+          </div>
         </div>
-        <div id="teacherQuestionsList"></div>
-      </div>
 
-      <div class="card">
-        <h3 style="margin-bottom: 12px;">Mavjud topshiriqlar ro‘yxati</h3>
-        <div id="teacherTasksList"></div>
+        <div class="grid-2">
+          <!-- Yangi test savoli qo'shish -->
+          <div class="card">
+            <h3 style="margin-bottom: 12px;">Yangi test savoli qo‘shish</h3>
+            <form id="addQuestionForm">
+              <label for="qSubject">Fan</label>
+              <select id="qSubject" required>
+                <option value="Matematika">Matematika</option>
+                <option value="Ingliz tili">Ingliz tili</option>
+                <option value="Tarix">Tarix</option>
+                <option value="Informatika">Informatika</option>
+                <option value="Ona tili">Ona tili</option>
+              </select>
+
+              <label for="qText">Savol matni</label>
+              <textarea id="qText" placeholder="Masalan: 15 foiz 200 ning qanchasiga teng?" required></textarea>
+
+              <label>Variantlar (A, B, C, D)</label>
+              <input type="text" id="opt0" placeholder="A varianti" required />
+              <input type="text" id="opt1" placeholder="B varianti" required />
+              <input type="text" id="opt2" placeholder="C varianti" required />
+              <input type="text" id="opt3" placeholder="D varianti" required />
+
+              <label for="correctOpt">To‘g‘ri javob</label>
+              <select id="correctOpt">
+                <option value="0">A</option>
+                <option value="1">B</option>
+                <option value="2">C</option>
+                <option value="3">D</option>
+              </select>
+
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Savolni saqlash</button>
+            </form>
+          </div>
+
+          <!-- Yangi topshiriq joylash -->
+          <div class="card">
+            <h3 style="margin-bottom: 12px;">Yangi topshiriq joylash</h3>
+            <form id="addTaskForm">
+              <label for="tSubject">Fan</label>
+              <select id="tSubject" required>
+                <option value="Matematika">Matematika</option>
+                <option value="Ingliz tili">Ingliz tili</option>
+                <option value="Tarix">Tarix</option>
+                <option value="Informatika">Informatika</option>
+                <option value="Ona tili">Ona tili</option>
+              </select>
+
+              <label for="tTitle">Topshiriq sarlavhasi</label>
+              <input type="text" id="tTitle" placeholder="Masalan: Kvadrat tenglamalar — 20 ta misol" required />
+
+              <label for="tDesc">Topshiriq sharti va ko‘rsatmalar</label>
+              <textarea id="tDesc" placeholder="Qaysi sahifa, qanday tartibda bajarish va qanday topshirish kerakligini yozing..." required></textarea>
+
+              <label for="tDeadline">Topshirish muddati</label>
+              <input type="date" id="tDeadline" required />
+
+              <button type="submit" class="btn btn-success" style="width: 100%;">Topshiriqni joylash</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Mavjud savollar va topshiriqlarni boshqarish -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Mavjud savollar ro‘yxati</h3>
+            <button class="btn btn-outline" id="restoreDefaultsBtn">Standart namunalarni tiklash</button>
+          </div>
+          <div id="teacherQuestionsList"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 12px;">Mavjud topshiriqlar ro‘yxati</h3>
+          <div id="teacherTasksList"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -469,8 +523,11 @@
   <script>
     const STORAGE_KEYS = {
       QUESTIONS: "tvt_questions_v1",
-      TASKS: "tvt_tasks_v1"
+      TASKS: "tvt_tasks_v1",
+      TEACHER_PIN: "tvt_teacher_pin_v1"
     };
+
+    const DEFAULT_PIN = "1234";
 
     const DEFAULT_QUESTIONS = [
       {
@@ -539,11 +596,21 @@
       localStorage.setItem(key, JSON.stringify(data));
     }
 
+    function getSavedPin() {
+      const saved = localStorage.getItem(STORAGE_KEYS.TEACHER_PIN);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, DEFAULT_PIN);
+        return DEFAULT_PIN;
+      }
+      return saved;
+    }
+
     let questions = loadData(STORAGE_KEYS.QUESTIONS, DEFAULT_QUESTIONS);
     let tasks = loadData(STORAGE_KEYS.TASKS, DEFAULT_TASKS);
     let userAnswers = {};
     let testSubmitted = false;
     let secondsElapsed = 0;
+    let isTeacherUnlocked = false;
 
     // Taymer
     setInterval(() => {
@@ -555,14 +622,68 @@
       }
     }, 1000);
 
-    // Tab almashish
+    // Tab almashish (boshqa tabga o'tganda o'qituvchi paneli avtomatik qulflanadi)
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        if (btn.dataset.tab !== "teacher-panel" && isTeacherUnlocked) {
+          lockTeacherPanel();
+        }
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
         btn.classList.add("active");
         document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "teacher-panel" && !isTeacherUnlocked) {
+          document.getElementById("pinInput").focus();
+        }
       });
+    });
+
+    function lockTeacherPanel() {
+      isTeacherUnlocked = false;
+      document.getElementById("pinLockScreen").style.display = "block";
+      document.getElementById("teacherUnlockedContent").style.display = "none";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErrorMsg").textContent = "";
+    }
+
+    function unlockTeacherPanel() {
+      isTeacherUnlocked = true;
+      document.getElementById("pinLockScreen").style.display = "none";
+      document.getElementById("teacherUnlockedContent").style.display = "block";
+      document.getElementById("pinErrorMsg").textContent = "";
+      renderTeacherLists();
+    }
+
+    document.getElementById("pinUnlockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = document.getElementById("pinInput").value.trim();
+      const currentPin = getSavedPin();
+      if (entered === currentPin) {
+        unlockTeacherPanel();
+      } else {
+        document.getElementById("pinErrorMsg").textContent = "PIN-kod noto‘g‘ri! Qayta urinib ko‘ring.";
+      }
+    });
+
+    document.getElementById("lockTeacherBtn").addEventListener("click", lockTeacherPanel);
+
+    document.getElementById("changePinBtn").addEventListener("click", () => {
+      const currentPin = getSavedPin();
+      const oldInput = prompt("Joriy PIN-kodni kiriting:");
+      if (oldInput === null) return;
+      if (oldInput.trim() !== currentPin) {
+        alert("Joriy PIN-kod noto‘g‘ri!");
+        return;
+      }
+      const newPin = prompt("Yangi PIN-kodni kiriting (kamida 4 belgi):");
+      if (newPin === null) return;
+      const cleanNew = newPin.trim();
+      if (cleanNew.length < 4) {
+        alert("PIN-kod kamida 4 ta belgidan iborat bo‘lishi kerak!");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.TEACHER_PIN, cleanNew);
+      alert("PIN-kod muvaffaqiyatli o‘zgartirildi!");
     });
 
     function getFilteredQuestions() {
@@ -576,7 +697,7 @@
       const letters = ["A", "B", "C", "D"];
 
       if (list.length === 0) {
-        container.innerHTML = `<div class="card empty-state">Tanlangan fan bo‘yicha hali test savollari yo‘q. "O‘qituvchi" bo‘limidan yangi savol qo‘shishingiz mumkin.</div>`;
+        container.innerHTML = `<div class="card empty-state">Tanlangan fan bo‘yicha hali test savollari yo‘q. "O‘qituvchi paneli"dan yangi savol qo‘shishingiz mumkin.</div>`;
         document.getElementById("submitTestBar").style.display = "none";
         return;
       }
@@ -705,7 +826,7 @@
       tasks = tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t));
       saveData(STORAGE_KEYS.TASKS, tasks);
       renderTasks();
-      renderTeacherLists();
+      if (isTeacherUnlocked) renderTeacherLists();
     };
 
     document.getElementById("filterSubjectTask").addEventListener("change", renderTasks);
@@ -713,6 +834,7 @@
     // O'qituvchi: Yangi savol qo'shish
     document.getElementById("addQuestionForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isTeacherUnlocked) return;
       const newQ = {
         id: Date.now(),
         subject: document.getElementById("qSubject").value,
@@ -737,6 +859,7 @@
     // O'qituvchi: Yangi topshiriq qo'shish
     document.getElementById("addTaskForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      if (!isTeacherUnlocked) return;
       const newT = {
         id: Date.now(),
         subject: document.getElementById("tSubject").value,
@@ -795,6 +918,7 @@
     }
 
     window.deleteQuestion = function (id) {
+      if (!isTeacherUnlocked) return;
       questions = questions.filter((q) => q.id !== id);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
       renderQuestions();
@@ -802,6 +926,7 @@
     };
 
     window.deleteTask = function (id) {
+      if (!isTeacherUnlocked) return;
       tasks = tasks.filter((t) => t.id !== id);
       saveData(STORAGE_KEYS.TASKS, tasks);
       renderTasks();
@@ -809,6 +934,7 @@
     };
 
     document.getElementById("restoreDefaultsBtn").addEventListener("click", () => {
+      if (!isTeacherUnlocked) return;
       questions = structuredClone(DEFAULT_QUESTIONS);
       tasks = structuredClone(DEFAULT_TASKS);
       saveData(STORAGE_KEYS.QUESTIONS, questions);
@@ -828,9 +954,9 @@
     }
 
     // Dastlabki render
+    getSavedPin();
     renderQuestions();
     renderTasks();
-    renderTeacherLists();
   </script>
 </body>
 </html>
